@@ -1,5 +1,3 @@
-const THREE = await import('https://jsdelivr.net' + '/npm/three@0.128.0/build/three.module.js');
-
 const defaultState = {
   gold: 500,
   gems: 50,
@@ -204,63 +202,66 @@ window.playerAttack = (mult) => {
   updateBars();
 };
 
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x071324, 0.035);
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 4.5, 9);
-camera.lookAt(0, 1, 0);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-document.getElementById('canvas-container').appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0x38bdf8, 0.8));
-const sun = new THREE.DirectionalLight(0xfbbf24, 1.2);
-sun.position.set(5, 10, 7);
-scene.add(sun);
-
-const ocean = new THREE.Mesh(
-  new THREE.PlaneGeometry(80, 80, 24, 24),
-  new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.3, metalness: 0.6, flatShading: true })
-);
-ocean.rotation.x = -Math.PI / 2;
-scene.add(ocean);
-
-const ship = new THREE.Group();
-const hull = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 3.6), new THREE.MeshStandardMaterial({ color: 0x78350f, flatShading: true }));
-hull.position.y = 0.4;
-ship.add(hull);
-
-const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.2), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-mast.position.set(0, 1.8, 0);
-ship.add(mast);
-
-const sail = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 0.1), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
-sail.position.set(0, 2.0, 0.1);
-ship.add(sail);
-
-const flag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.05), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-flag.position.set(0.3, 3.3, 0);
-ship.add(flag);
-scene.add(ship);
-
-const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-  ship.position.y = Math.sin(t * 2) * 0.15;
-  ship.rotation.z = Math.sin(t * 1.5) * 0.06;
-  ship.rotation.y += 0.004;
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
 if (window.applyTranslations) applyTranslations();
 updateUI();
-animate();
+
+if (window.THREE) {
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x071324, 0.035);
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 4.5, 9);
+  camera.lookAt(0, 1, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x38bdf8, 0.8));
+  const sun = new THREE.DirectionalLight(0xfbbf24, 1.2);
+  sun.position.set(5, 10, 7);
+  scene.add(sun);
+
+  const ocean = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 80, 24, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.3, metalness: 0.6, flatShading: true })
+  );
+  ocean.rotation.x = -Math.PI / 2;
+  scene.add(ocean);
+
+  const ship = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 3.6), new THREE.MeshStandardMaterial({ color: 0x78350f, flatShading: true }));
+  hull.position.y = 0.4;
+  ship.add(hull);
+
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.2), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+  mast.position.set(0, 1.8, 0);
+  ship.add(mast);
+
+  const sail = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 0.1), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
+  sail.position.set(0, 2.0, 0.1);
+  ship.add(sail);
+
+  const flag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.05), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+  flag.position.set(0.3, 3.3, 0);
+  ship.add(flag);
+  scene.add(ship);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    ship.position.y = Math.sin(t * 2) * 0.15;
+    ship.rotation.z = Math.sin(t * 1.5) * 0.06;
+    ship.rotation.y += 0.004;
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  animate();
+}
