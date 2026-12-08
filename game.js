@@ -77,3 +77,99 @@ function switchTab(tab, el) {
     el.classList.add('active');
   }
 }
+let battle = null;
+function startBattle(id) {
+  const isl = state.islands.find(i => i.id === id);
+  const pHp = state.heroes.reduce((s, h) => s + h.hp, 0);
+  const pAtk = state.heroes.reduce((s, h) => s + h.atk, 0) + (state.shipLv * 25);
+  battle = { isl, pMax: pHp, pHp, pAtk, eMax: isl.enemyHp, eHp: isl.enemyHp, eAtk: isl.enemyAtk };
+  document.getElementById('enemy-name').innerText = isl.boss;
+  document.getElementById('battle-log').innerHTML = `<div>🌊 وصل أسطولك إلى <b>${isl.name}</b>!</div>`;
+  document.getElementById('btn-skill').disabled = false;
+  updateBars();
+  switchTab('battle', null);
+}
+
+function updateBars() {
+  document.getElementById('enemy-hp-bar').style.width = Math.max(0, (battle.eHp / battle.eMax) * 100) + '%';
+  document.getElementById('enemy-hp-text').innerText = `${Math.max(0, battle.eHp)} / ${battle.eMax}`;
+  document.getElementById('player-hp-bar').style.width = Math.max(0, (battle.pHp / battle.pMax) * 100) + '%';
+  document.getElementById('player-hp-text').innerText = `${Math.max(0, battle.pHp)} / ${battle.pMax}`;
+}
+
+function logMsg(msg) {
+  const log = document.getElementById('battle-log');
+  log.innerHTML += `<div>${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function playerAttack(mult) {
+  if (!battle || battle.eHp <= 0 || battle.pHp <= 0) return;
+  const dmg = Math.floor(battle.pAtk * mult * (0.9 + Math.random() * 0.2));
+  battle.eHp -= dmg;
+  logMsg(mult > 1 ? `⚡ مهارة العاصفة سببت <b class="gold">${dmg}</b> ضرر!` : `⚔️ هجوم طاقمك سبب <b>${dmg}</b> ضرر.`);
+  if (mult > 1) {
+    document.getElementById('btn-skill').disabled = true;
+    setTimeout(() => { if (battle) document.getElementById('btn-skill').disabled = false; }, 3000);
+  }
+  if (battle.eHp <= 0) {
+    battle.eHp = 0; updateBars();
+    state.gold += battle.isl.reward; state.playerLv++; saveGame();
+    logMsg(`🏆 <b class="green">انتصار! حصلت على ${battle.isl.reward} ذهب!</b>`);
+    return setTimeout(() => switchTab('map', document.querySelectorAll('.nav-item')[2]), 1600);
+  }
+  setTimeout(() => {
+    if (!battle || battle.eHp <= 0) return;
+    const eDmg = Math.floor(battle.eAtk * (0.85 + Math.random() * 0.3));
+    battle.pHp -= eDmg;
+    logMsg(`💥 الزعيم هاجمك وسبب <b class="red">${eDmg}</b> ضرر!`);
+    if (battle.pHp <= 0) {
+      battle.pHp = 0;
+      logMsg(`💀 <b class="red">هزيمة! قم بترقية أبطالك وسفينتك.</b>`);
+      setTimeout(() => switchTab('crew', document.querySelectorAll('.nav-item')[1]), 1600);
+    }
+    updateBars();
+  }, 450);
+  updateBars();
+}
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x071324, 0.035);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 4.5, 9); camera.lookAt(0, 1, 0);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x38bdf8, 0.8));
+const sun = new THREE.DirectionalLight(0xfbbf24, 1.2); sun.position.set(5, 10, 7); scene.add(sun);
+
+const ocean = new THREE.Mesh(new THREE.PlaneGeometry(80, 80, 24, 24), new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.3, metalness: 0.6, flatShading: true }));
+ocean.rotation.x = -Math.PI / 2; scene.add(ocean);
+
+const ship = new THREE.Group();
+const hull = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 3.6), new THREE.MeshStandardMaterial({ color: 0x78350f, flatShading: true })); hull.position.y = 0.4; ship.add(hull);
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 3.2), new THREE.MeshStandardMaterial({ color: 0x451a03 })); mast.position.set(0, 1.8, 0); ship.add(mast);
+const sail = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 0.1), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true })); sail.position.set(0, 2.0, 0.1); ship.add(sail);
+const flag = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.05), new THREE.MeshStandardMaterial({ color: 0xef4444 })); flag.position.set(0.3, 3.3, 0); ship.add(flag);
+scene.add(ship);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  ship.position.y = Math.sin(t * 2) * 0.15;
+  ship.rotation.z = Math.sin(t * 1.5) * 0.06;
+  ship.rotation.y += 0.004;
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+updateUI();
+animate();
