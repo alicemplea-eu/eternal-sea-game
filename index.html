@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Legends of the Eternal Sea</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://unpkg.com"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="canvas-container"></div>
 
   <div class="hud-top">
-    <div class="stat-pill">⚓ <span id="player-name">قبطان</span> (Lv.<span id="player-lv">1</span>)</div>
+    <div class="stat-pill">⚓ <span id="player-name">Captain</span> (Lv.<span id="player-lv">1</span>)</div>
     <div class="hud-res">
+      <select id="lang-select" onchange="changeLang(this.value)" class="stat-pill" style="color:#fff;cursor:pointer;">
+        <option value="en">EN</option>
+        <option value="ar">AR</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+      </select>
       <div class="stat-pill gold">🪙 <span id="gold-val">500</span></div>
       <div class="stat-pill gems">💎 <span id="gems-val">50</span></div>
     </div>
@@ -22,35 +26,35 @@
   <div class="main-view">
     <div id="screen-port" class="screen active">
       <div class="title-banner">
-        <h1>LEGENDS OF THE ETERNAL SEA</h1>
-        <p>أساطير البحر الأبدي</p>
+        <h1 id="t-title">LEGENDS OF THE ETERNAL SEA</h1>
+        <p id="t-sub">Your Crew. Your Journey.</p>
       </div>
       <div class="spacer"></div>
       <div class="card">
         <div class="hero-header">
-          <strong>⛵ سفينة البداية</strong>
-          <span class="badge blue">مستوى <span id="ship-lv">1</span></span>
+          <strong id="t-ship">⛵ Starter Vessel</strong>
+          <span class="badge blue"><span id="t-lv">Lv.</span> <span id="ship-lv">1</span></span>
         </div>
-        <p class="sub-text">قوة الأسطول: <strong id="total-power" class="gold">0</strong></p>
-        <button class="btn btn-gold" onclick="upgradeShip()">تطوير السفينة (150 🪙)</button>
+        <p class="sub-text"><span id="t-power">Fleet Power</span>: <strong id="total-power" class="gold">0</strong></p>
+        <button class="btn btn-gold" id="t-upgShip" onclick="upgradeShip()">Upgrade Ship (150 🪙)</button>
       </div>
     </div>
 
     <div id="screen-crew" class="screen">
-      <h2 class="sec-title">⚔️ طاقم القراصنة والأبطال</h2>
+      <h2 class="sec-title" id="t-crewTitle">⚔️ Pirate Crew & Heroes</h2>
       <div id="heroes-list"></div>
     </div>
 
     <div id="screen-map" class="screen">
-      <h2 class="sec-title">🗺️ بحر البداية</h2>
+      <h2 class="sec-title" id="t-mapTitle">🗺️ Ocean of Beginnings</h2>
       <div id="islands-list"></div>
     </div>
 
     <div id="screen-battle" class="screen">
       <div class="card">
         <div class="hero-header">
-          <strong id="enemy-name">الزعيم</strong>
-          <span class="badge red">عدو</span>
+          <strong id="enemy-name">Boss</strong>
+          <span class="badge red" id="t-enemy">Enemy</span>
         </div>
         <div class="hp-bg"><div id="enemy-hp-bar" class="hp-fill red-bg"></div></div>
         <div class="sub-text">HP: <span id="enemy-hp-text">500/500</span></div>
@@ -58,25 +62,26 @@
       <div class="battle-log" id="battle-log"></div>
       <div class="card">
         <div class="hero-header">
-          <strong>🛡️ طاقمك المقاتل</strong>
-          <span class="badge green">فريقك</span>
+          <strong id="t-yourCrew">🛡️ Your Crew</strong>
+          <span class="badge green">Team</span>
         </div>
         <div class="hp-bg"><div id="player-hp-bar" class="hp-fill"></div></div>
         <div class="sub-text">HP: <span id="player-hp-text">1000/1000</span></div>
         <div class="btn-row">
-          <button class="btn" onclick="playerAttack(1)">⚔️ هجوم</button>
-          <button class="btn btn-danger" id="btn-skill" onclick="playerAttack(2.2)">⚡ مهارة</button>
+          <button class="btn" id="t-atk" onclick="playerAttack(1)">⚔️ Attack</button>
+          <button class="btn btn-danger" id="btn-skill" onclick="playerAttack(2.2)">⚡ Skill</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="nav-bottom">
-    <div class="nav-item active" onclick="switchTab('port', this)"><span>⛵</span>الميناء</div>
-    <div class="nav-item" onclick="switchTab('crew', this)"><span>🏴‍☠️</span>الطاقم</div>
-    <div class="nav-item" onclick="switchTab('map', this)"><span>🗺️</span>الخريطة</div>
+    <div class="nav-item active" onclick="switchTab('port', this)"><span>⛵</span><b id="t-port">Port</b></div>
+    <div class="nav-item" onclick="switchTab('crew', this)"><span>🏴‍☠️</span><b id="t-crew">Crew</b></div>
+    <div class="nav-item" onclick="switchTab('map', this)"><span>🗺️</span><b id="t-map">Map</b></div>
   </div>
 
-  <script src="game.js"></script>
+  <script src="lang.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
